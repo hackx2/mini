@@ -4,7 +4,7 @@ import mini.parsing.Lexer;
 import mini.types.ConfigFlags;
 import haxe.extern.EitherType;
 import mini.parsing.Lexer;
-import mini.types.IniError;
+import mini.IniError;
 import mini.Ini;
 
 using StringTools;
@@ -62,7 +62,7 @@ class Parser {
 					}
 					next();
 				case Eof: break;
-				default: throw new IniError("Unexpected token at line " + peek().line + ": " + Std.string(peek().token));
+				default: throw error(UnexpectedToken(peek().token));
 			}
 		}
 
@@ -74,13 +74,13 @@ class Parser {
 
 		final name = switch next().token {
 			case SectionName(name): name;
-			default: throw new IniError('Expected section name at line $line');
+			default: throw error(Expected('section name'));
 		}
 
 		//expect(SectionEnd);
 		switch peek().token {
 			case SectionEnd: next();
-			default: if(flags.contains(STRICT)) throw new IniError('Unclosed section header at line $line');
+			default: if(flags.contains(STRICT)) throw error('Unclosed section header');
 		}
 
 		// non strict mode allows you to define pairs (key=val)
@@ -89,7 +89,7 @@ class Parser {
 			case Newline | Eof | Comment(_, _, true):
 			default:
 				// pairs & non-inline comments shouldn't be defined on the same line as header (inline comments are fine)
-				throw new IniError('Unexpected content after section header at line ${peek().line}');
+				throw error('Unexpected content after section header', peek().line);
 		}
 
 		return new Section(name);
@@ -98,7 +98,7 @@ class Parser {
 	function parseKeyValue():Null<Entry> {
 		final key = switch next().token {
 			case Key(s): s;
-			default: throw new IniError('Expected key at line $line');
+			default: throw error(Expected('key'));
 		}
 
 		final delimiter:Null<DelimiterType> = switch peek().token {
@@ -109,7 +109,7 @@ class Parser {
 				if(flags.contains(STRICT)) {
 					// ? allow custom delimiters?
 					final expected = flags.contains(COLON_DELIMITERS) ? "'=' or ':'" : "'='";
-					throw new IniError('Expected $expected at line $line');
+					throw error(Expected(expected));
 				}
 				skipLine();
 				return null;
@@ -122,7 +122,7 @@ class Parser {
 					throw new IniError('Malformed quoted val at line $line');
 				}
 				s;
-			default: throw new IniError('Expected value after key $key at line $line');
+			default: throw error(Expected('value after key $key'));
 		}
 
 		return Pair(key, value, delimiter ?? EQUALS);
@@ -144,6 +144,10 @@ class Parser {
 
 	// ---
 
+	inline function error(dyn:EitherType<String, ErrorKind>, ?line:Int):IniError {
+		return new IniError(dyn, line ?? this.line);
+	}
+
 	inline function peek(?offset:Int = 0):Token { // -w-
 		offset ??= 0;
 		final position:Int = pos + offset;
@@ -152,7 +156,7 @@ class Parser {
 	}
 
 	inline function next():Token {
-		if (pos >= tokens.length) throw new IniError("Unexpected end of input at line " + line);
+		if (pos >= tokens.length) throw error(UnexpectedEof);
 		return tokens[pos++];
 	}
 
@@ -160,7 +164,7 @@ class Parser {
 		final token:TokenType = next().token;
 		if (Type.enumIndex(token) != Type.enumIndex(expected)) { // mrrp~
 			final expected = Type.enumConstructor(expected);
-			throw new IniError('Expected $expected but got ${token} at line $line');
+			throw error(Expected(expected, Std.string(token)));
 		}
 	}
 

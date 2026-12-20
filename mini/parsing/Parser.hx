@@ -1,12 +1,10 @@
-package mini;
+package mini.parsing;
 
-import mini.Lexer.TokenType;
-import mini.Lexer.DelimiterType;
-import mini.Lexer.CommentVariant;
-import mini.utils.ConfigFlags;
+import mini.parsing.Lexer;
+import mini.types.ConfigFlags;
 import haxe.extern.EitherType;
-import mini.Lexer.Token;
-import mini.utils.IniError;
+import mini.parsing.Lexer;
+import mini.types.IniError;
 import mini.Ini;
 
 using StringTools;
@@ -159,10 +157,10 @@ class Parser {
 	}
 
 	inline function expect(expected:TokenType):Void {
-		final token:Token = next();
-		if (Type.enumIndex(token.token) != Type.enumIndex(expected)) { // mrrp~
+		final token:TokenType = next().token;
+		if (Type.enumIndex(token) != Type.enumIndex(expected)) { // mrrp~
 			final expected = Type.enumConstructor(expected);
-			throw new IniError('Expected $expected but got ${token.token} at line $line');
+			throw new IniError('Expected $expected but got ${token} at line $line');
 		}
 	}
 

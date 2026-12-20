@@ -1,7 +1,7 @@
 package cases;
 
-import mini.utils.ConfigFlags;
-import mini.Parser;
+import mini.types.ConfigFlags;
+import mini.parsing.Parser;
 import utest.Assert;
 import utest.Test;
 

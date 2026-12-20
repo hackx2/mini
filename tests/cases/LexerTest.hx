@@ -1,8 +1,8 @@
 package cases;
 
-import mini.utils.ConfigFlags;
+import mini.types.ConfigFlags;
 import utest.Assert;
-import mini.Lexer;
+import mini.parsing.Lexer;
 import utest.Test;
 
 class LexerTest extends Test {

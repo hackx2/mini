@@ -1,4 +1,4 @@
-package mini.utils;
+package mini.types;
 
 enum abstract ConfigFlags(Int) to Int from Int { // i love numbers <3
 	var NONE = 0x00;

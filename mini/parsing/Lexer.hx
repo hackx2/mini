@@ -1,6 +1,6 @@
-package mini;
+package mini.parsing;
 
-import mini.utils.ConfigFlags;
+import mini.types.ConfigFlags;
 
 using StringTools;
 

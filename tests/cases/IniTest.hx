@@ -1,9 +1,9 @@
 package cases;
 
-import mini.Lexer;
+import mini.parsing.Lexer;
 import sys.io.File;
 import mini.Ini;
-import mini.utils.ConfigFlags;
+import mini.types.ConfigFlags;
 import utest.Assert;
 import utest.Test;
 

@@ -5,9 +5,11 @@ A lightweight library for parsing .ini data. This library includes ways to creat
 
 Features
 -----------------------
-* Multiline values.
+* Optional strict mode (enabled by default).
+* Multiline values (e.g. """ ... """).
 * Comment support (semi-colon & hashtag)
 * Supports creating, parsing, and modifying .ini/.cfg files.
+* Preserves newlines and key-value order when round-trip parsing.
 
 Usage
 -----------------------

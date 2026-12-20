@@ -1,4 +1,4 @@
-package mini.utils;
+package mini.types;
 
 using Std;
 

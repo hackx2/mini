@@ -1,10 +1,10 @@
 package mini;
 
-import mini.Lexer.DelimiterType;
+import mini.parsing.Lexer;
 import haxe.extern.EitherType;
-import mini.Lexer.CommentVariant;
-import mini.Parser.Entry;
-import mini.utils.IniValue;
+import mini.parsing.Lexer;
+import mini.parsing.Parser;
+import mini.types.IniValue;
 
 using StringTools;
 

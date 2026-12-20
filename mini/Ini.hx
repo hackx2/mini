@@ -1,9 +1,9 @@
 package mini;
 
 import haxe.extern.EitherType;
-import mini.Lexer.CommentVariant;
-import mini.Parser;
-import mini.utils.ConfigFlags;
+import mini.parsing.Lexer.CommentVariant;
+import mini.parsing.Parser;
+import mini.types.ConfigFlags;
 
 using StringTools;
 
@@ -20,7 +20,7 @@ class Ini extends Section {
 	}
 
 	/** Add a section with the `name` **/
-	public function addSection(name:String):Section { // ? optional inline comment?
+	public function addSection(name:String):Section {
 		final s = new Section(name);
 		sections.push(s);
 		return s;

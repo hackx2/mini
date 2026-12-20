@@ -49,7 +49,7 @@ class Parser {
 					if(entry != null) current.entries.push(entry);
 				case Delimiter(_):
 					if(flags.contains(STRICT)) {
-						throw new IniError('missing key at line ${peek().line}');
+						throw error(MissingKey, peek().line);
 					}
 					skipLine();
 				case Comment(text, variant, isInline):
@@ -119,7 +119,7 @@ class Parser {
 			case Value(s, quoted):
 				//quoted ??= false;
 				if(!quoted && flags.contains(STRICT) && startsWithQuote(s)) {
-					throw new IniError('Malformed quoted val at line $line');
+					throw error('Malformed quoted value', peek().line);
 				}
 				s;
 			default: throw error(Expected('value after key $key'));

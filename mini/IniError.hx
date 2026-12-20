@@ -20,6 +20,7 @@ final class IniError {
             case Expected(what, got): 'Expected $what, got $got';
             case UnexpectedEof: 'Unexpected end of input';
             case UnexpectedToken(token): 'Unexpected token: ${Std.string(token)}';
+            case MissingKey: 'Missing key';
         }
 
         return '$txt at line $line';
@@ -30,4 +31,5 @@ enum ErrorKind {
     UnexpectedEof;
     Expected(what:String, ?got:String);
     UnexpectedToken(token:TokenType);
+    MissingKey;
 }

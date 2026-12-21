@@ -1,5 +1,6 @@
 release.zip
 export
+bin
 
 /release
 /.haxelib

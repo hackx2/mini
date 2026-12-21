@@ -1,8 +1,12 @@
 package mini;
 
-import haxe.extern.EitherType;
+#if sys
+import sys.io.File;
+#end
+
 import mini.parsing.Parser;
 import mini.types.ConfigFlags;
+import haxe.extern.EitherType;
 
 using StringTools;
 
@@ -47,4 +51,17 @@ class Ini extends Section {
 	public static function stringify(ini:Ini, quoteStrings:Bool = false):String {
 		return Printer.print(ini, quoteStrings);
 	}
+
+	#if sys
+	// Sys stuff
+	public static function load(path:String, ?flags:ConfigFlags):Ini {
+		final content = File.getContent(path);
+		return Ini.parse(content, flags);
+	}
+	
+	public static function save(path:String, ini:Ini, quoteStrings:Bool = false):Void {
+		final content = stringify(ini, quoteStrings);
+		File.saveContent(path, content);
+	}
+	#end
 }

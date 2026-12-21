@@ -1,5 +1,6 @@
 package cases;
 
+import sys.FileSystem;
 import mini.parsing.Lexer;
 import sys.io.File;
 import mini.Ini;
@@ -71,7 +72,7 @@ class IniTest extends Test {
     }
 
     function testCodenameIni() {
-        final ini = Ini.parse(File.getContent('tests/codename_mod.ini'), ConfigFlags.DEFAULT | COLON_DELIMITERS);
+        final ini = Ini.load('tests/codename_mod.ini', ConfigFlags.DEFAULT | COLON_DELIMITERS);
 
         final common = ini.section("Common");
         Assert.equals("Vs CORE", common.get('NAME'));
@@ -88,9 +89,11 @@ class IniTest extends Test {
 
         // redirect flag
         Assert.isTrue(ini.hasSection('StateRedirects.force'));
+        
+        if(!FileSystem.exists('./bin')) FileSystem.createDirectory('./bin');
 
-        // common.comment("mrrow");
-        // File.saveContent('./meow.ini', ini.toString());
+        Ini.save('./bin/meow.ini', ini, true);
+        Ini.save('./bin/meow-unquoted.ini', ini, false);
     }
 
     function testIntegrity() { // :DDDD

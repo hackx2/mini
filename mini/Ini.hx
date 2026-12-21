@@ -2,6 +2,7 @@ package mini;
 
 #if sys
 import sys.io.File;
+import sys.FileSystem;
 #end
 
 import mini.parsing.Parser;
@@ -54,13 +55,15 @@ class Ini extends Section {
 
 	#if sys
 	// Sys stuff
-	public static function load(path:String, ?flags:ConfigFlags):Ini {
+	public static function load(path:String, ?flags:ConfigFlags):Null<Ini> {
+		if(!FileSystem.exists(path)) return null;
+
 		final content = File.getContent(path);
 		return Ini.parse(content, flags);
 	}
 	
 	public static function save(path:String, ini:Ini, quoteStrings:Bool = false):Void {
-		final content = stringify(ini, quoteStrings);
+		final content = Ini.stringify(ini, quoteStrings);
 		File.saveContent(path, content);
 	}
 	#end

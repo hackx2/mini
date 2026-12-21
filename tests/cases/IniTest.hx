@@ -91,7 +91,7 @@ class IniTest extends Test {
         Assert.isTrue(ini.hasSection('StateRedirects.force'));
         
         if(!FileSystem.exists('./bin')) FileSystem.createDirectory('./bin');
-
+        
         Ini.save('./bin/meow.ini', ini, true);
         Ini.save('./bin/meow-unquoted.ini', ini, false);
     }

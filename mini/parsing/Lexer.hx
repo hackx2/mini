@@ -33,7 +33,7 @@ class Lexer {
 	public function nextToken():Token {
 		while (pointer >= tokens.length) {
 			if (tokens.length > 0) {
-				tokens.resize(0);
+				#if python @:nullSafety(Off) #end tokens.resize(0);
 				pointer = 0;
 			}
 

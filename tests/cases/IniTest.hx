@@ -1,8 +1,10 @@
 package cases;
 
+#if sys
 import sys.FileSystem;
-import mini.parsing.Lexer;
 import sys.io.File;
+#end
+import mini.parsing.Lexer;
 import mini.Ini;
 import mini.types.ConfigFlags;
 import utest.Assert;
@@ -66,11 +68,14 @@ class IniTest extends Test {
         Assert.floatEquals(32, ini.getInt('int'));
     }
 
+    #if sys
     function testGenericIni() {
         final ini = Ini.parse(File.getContent('tests/test.ini'));
         Assert.equals("orbl", ini.section("General").get('name'));
     }
+    #end
 
+    #if sys
     function testCodenameIni() {
         final ini = Ini.load('tests/codename_mod.ini', ConfigFlags.DEFAULT | COLON_DELIMITERS);
 
@@ -95,7 +100,9 @@ class IniTest extends Test {
         Ini.save('./bin/meow.ini', ini, true);
         Ini.save('./bin/meow-unquoted.ini', ini, false);
     }
+    #end
 
+    #if sys
     function testIntegrity() { // :DDDD
         final conf = ConfigFlags.DEFAULT | COLON_DELIMITERS;
 
@@ -107,4 +114,5 @@ class IniTest extends Test {
         Assert.equals("Vs CORE", ini3.section('Common').get('NAME'));
         Assert.equals(3, ini3.section('Common').getInt('API_VERSION'));
     }
+    #end
 }

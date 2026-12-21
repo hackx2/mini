@@ -58,7 +58,19 @@ class LexerTest extends Test {
 		], tokens.map(t -> t.token));
 
 		// ensure lines are being tracked correctly...
-		Assert.same([1,1,1,1,1,1,1], tokens.map(t -> t.line));
+		Assert.same([1,1,1,1,1,1,1], tokens.map(l -> l.line));
+	}
+
+	function testNothing() {
+		final tokens = Lexer.tokenize("");
+		Assert.same([], tokens.map(t -> t.token));
+	}
+
+	function testLonesomeSection() {
+		final tokens = Lexer.tokenize("[section]");
+		Assert.same([
+			SectionStart, SectionName("section"), SectionEnd
+		], tokens.map(t -> t.token));
 	}
 
 	function testRegularStringSpanningMultipleLines() {

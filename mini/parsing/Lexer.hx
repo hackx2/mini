@@ -10,10 +10,10 @@ using StringTools;
 class Lexer {
 	/** config **/
 	public var flags:ConfigFlags;
-	var __data:String;
+	var src:String;
 
-	public function new(__data:String, flags:Null<ConfigFlags>) {
-		this.__data = __data;
+	public function new(src:String, flags:Null<ConfigFlags>) {
+		this.src = src;
 		this.flags = (flags ?? ConfigFlags.DEFAULT);
 		pos = _BOMLength();
 	}
@@ -37,7 +37,7 @@ class Lexer {
 				pointer = 0;
 			}
 
-			if (pos >= __data.length) return new Token(Eof, line);
+			if (pos >= src.length) return new Token(Eof, line);
 			doLine();
 		}
 		return tokens[pointer++];
@@ -68,6 +68,8 @@ class Lexer {
 	}
 
 	function readComment(isInline:Bool = false) {
+		// again, i don't like hardcoding the comment prefixes like this...
+		// todo: come up with a customize alternative to this
 		final variant = next() == '#'.code ? HASHTAG : SEMICOLON;
 		return Comment(advanceToEol().rtrim(), variant, isInline);
 	}
@@ -75,17 +77,17 @@ class Lexer {
 	function doSectionHeader():Void {
 		final start:Int = pos;
 		final eol:Int = findEol(start);
-		final close:Int = __data.indexOf("]", start + 1);
+		final close:Int = src.indexOf("]", start + 1);
 
 		emit(SectionStart);
 		if(close != -1 && close < eol) {
-			emit(SectionName(__data.substring(start + 1, close).trim()));
+			emit(SectionName(src.substring(start + 1, close).trim()));
 			emit(SectionEnd);
 			pos = close + 1;
 		} else {
 			// if theres no `[`, we just emit what is there.
 			// malformation detection is the parsers job.
-			emit(SectionName(__data.substring(start + 1, eol).trim()));
+			emit(SectionName(src.substring(start + 1, eol).trim()));
 			pos = eol;
 		}
 
@@ -100,7 +102,7 @@ class Lexer {
 	function findDelimiter(from, eol:Int):Int {
 		final allowColon = flags.contains(COLON_DELIMITERS);
 		for(i in from...eol) {
-			final code = __data.fastCodeAt(i);
+			final code = src.fastCodeAt(i);
 			if(code == "=".code || (allowColon && code == ":".code)) return i;
 		}
 		return -1;
@@ -117,8 +119,8 @@ class Lexer {
 			return;
 		}
 
-		final delimiterType:DelimiterType = __data.charAt(eq);
-		final key:String = __data.substring(start, eq).rtrim();
+		final delimiterType:DelimiterType = src.charAt(eq);
+		final key:String = src.substring(start, eq).rtrim();
 		
 		if (key.length > 0) emit(Key(key));
 		emit(Delimiter(delimiterType));
@@ -176,7 +178,7 @@ class Lexer {
 	/** index of comment prefix within the given str **/
 	function findInlineComment(from:Int, to:Int):Int {
 		for (i in from...to) {
-			if(i > 0 && isCommentPrefix(__data.fastCodeAt(i)) && isSpace(__data.fastCodeAt(i-1))) {
+			if(i > 0 && isCommentPrefix(src.fastCodeAt(i)) && isSpace(src.fastCodeAt(i-1))) {
 				return i;
 			}
 		}
@@ -193,7 +195,7 @@ class Lexer {
 		if (isMultiline) pos += 2;
 
 		while (true) {
-			if (pos >= __data.length)
+			if (pos >= src.length)
 				return null;
 
 			final code:Int = next();
@@ -205,7 +207,7 @@ class Lexer {
 
 			if (!isMultiline && code == quote) break;
 
-			if (!isRawString && code == "\\".code && pos < __data.length) {
+			if (!isRawString && code == "\\".code && pos < src.length) {
 				final nextCode:Int = next();
 				switch nextCode {
 					case '"'.code | "'".code | "\\".code: buf.addChar(nextCode);
@@ -234,16 +236,16 @@ class Lexer {
 		tokens.push(new Token(t, line ?? this.line));
 	}
 
-	inline function next():Int return pos < __data.length ? __data.fastCodeAt(pos++) : -1;
+	inline function next():Int return pos < src.length ? src.fastCodeAt(pos++) : -1;
 	inline function peek(?offset:Int = 0):Int {
 		final pos = pos + (offset??0);
-		return pos < __data.length ? __data.fastCodeAt(pos) : -1;
+		return pos < src.length ? src.fastCodeAt(pos) : -1;
 	}
 	
-	inline function isInlineComment() return flags.contains(INLINE_COMMENTS) && isCommentPrefix(peek());
+	inline function isInlineComment():Bool return flags.contains(INLINE_COMMENTS) && isCommentPrefix(peek());
 	inline function isSpace(c:Int):Bool return c == " ".code || c == "\t".code;
 	inline function isCommentPrefix(c:Int):Bool return (flags.contains(SEMICOLON_COMMENTS) && c == ';'.code) || (flags.contains(HASHTAG_COMMENTS) && c == "#".code);
-	inline function skipSpaces() while (isSpace(peek())) pos++;
+	inline function skipSpaces():Void while (isSpace(peek())) pos++;
 	inline function isEol():Bool {
 		final c = peek();
 		return c == -1 || c == "\n".code || (c == "\r".code && peek(1) == "\n".code);
@@ -251,14 +253,14 @@ class Lexer {
 
 	function findEol(from:Int):Int {
 		var i:Int = from;
-		while (i < __data.length && __data.fastCodeAt(i) != "\n".code) i++;
+		while (i < src.length && src.fastCodeAt(i) != "\n".code) i++;
 		return i;
 	}
 
 	function advanceToEol():String {
 		final start:Int = pos;
 		while (!isEol()) pos++;
-		return __data.substring(start, pos);
+		return src.substring(start, pos);
 	}
 
 	function consumeEol():Void {
@@ -272,9 +274,8 @@ class Lexer {
 
 	//////////////////////////////////////////////////////////////////////////////////////
 
-	/** tokenize it!!!! **/
-	public static function tokenize(__data:String, ?flags:Null<ConfigFlags>):Array<Token> {
-		final lexer:Lexer = new Lexer(__data, flags ?? ConfigFlags.DEFAULT);
+	public static function tokenize(data:String, ?flags:Null<ConfigFlags>):Array<Token> {
+		final lexer:Lexer = new Lexer(data, flags ?? ConfigFlags.DEFAULT);
 		final tokens:Array<Token> = new Array<Token>();
 
 		var token;
@@ -295,7 +296,7 @@ final class Token {
 		this.line = line;
 	}
 
-	public function toString():String return '$token (line $line)';
+	public function toString():String return '(Token: token: $token line: $line)';
 }
 
 enum TokenType {

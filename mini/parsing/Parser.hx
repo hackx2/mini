@@ -56,8 +56,7 @@ class Parser {
 					next();
 					current.entries.push(Comment(text, variant, isInline));
 				case Newline:
-					final token = tokens[pos - 1].token;
-					if (pos == 0 || Type.enumEq(token, Newline)) {
+					if (pos == 0 || Type.enumEq(tokens[pos - 1].token, Newline)) {
 						current.entries.push(Newline);
 					}
 					next();

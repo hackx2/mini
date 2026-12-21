@@ -1,7 +1,6 @@
 package mini;
 
 import haxe.extern.EitherType;
-import mini.parsing.Lexer.CommentVariant;
 import mini.parsing.Parser;
 import mini.types.ConfigFlags;
 

@@ -1,5 +1,7 @@
 package mini.parsing;
 
+import mini.types.DelimiterType;
+import mini.types.CommentVariant;
 import mini.types.ConfigFlags;
 
 using StringTools;
@@ -282,18 +284,6 @@ class Lexer {
 
 		return tokens;
 	}
-}
-
-// ? Should we rename this to CommentPrefix?
-// ? Should we move both this, and DelimiterType to another file?
-enum abstract CommentVariant(String) to String from String {
-	final SEMICOLON:CommentVariant = ';';
-	final HASHTAG:CommentVariant = '#';
-}
-
-enum abstract DelimiterType(String) to String from String {
-	final EQUALS = "=";
-	final COLON = ":";
 }
 
 final class Token {

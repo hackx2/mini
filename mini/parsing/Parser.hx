@@ -1,5 +1,7 @@
 package mini.parsing;
 
+import mini.types.DelimiterType;
+import mini.types.Entry;
 import mini.parsing.Lexer;
 import mini.types.ConfigFlags;
 import haxe.extern.EitherType;
@@ -8,14 +10,6 @@ import mini.IniError;
 import mini.Ini;
 
 using StringTools;
-
-enum Entry {
-	// key-value pair (e.g. key(=/:)value)
-	Pair(key:String, val:String, ?delimiter:DelimiterType);
-	// (;/#) comment!!!
-	Comment(text:String, variant:CommentVariant, isInline:Bool);
-	Newline;
-}
 
 @:nullSafety(Strict)
 class Parser {

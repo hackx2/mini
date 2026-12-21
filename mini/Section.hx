@@ -1,8 +1,10 @@
 package mini;
 
-import mini.parsing.Lexer;
+import mini.types.CommentVariant;
+import mini.types.DelimiterType;
 import haxe.extern.EitherType;
 import mini.parsing.Lexer;
+import mini.types.Entry;
 import mini.parsing.Parser;
 import mini.types.IniValue;
 
@@ -12,8 +14,8 @@ using StringTools;
 @:nullSafety(Strict)
 class Section {
 	public var name:Null<String>;
+	
 	public var entries:Array<Entry> = [];
-
 	public function new(?name:String) this.name = name;
 
 	public function set(key:String, value:IniValue, ?delimiter:DelimiterType) {
@@ -91,7 +93,7 @@ class Section {
 	}
 
 	public function comment(text:String, variant:CommentVariant = HASHTAG, ?isInline:Bool):Entry {
-		final comment = Comment(text, variant, isInline ?? false);
+		final comment:Entry = Comment(text, variant, isInline ?? false);
 		entries.push(comment);
 		return comment;
 	}
@@ -124,7 +126,7 @@ class Section {
 		return true;
 	}
 
-	public function toString() return Printer.printSection(this).toString();
+	public function toString() return Printer.printSection(this).toString().ltrim();
 
 	// deletes the entry at `i`, and if the entry is a key-value pair,
 	// remove any inline comments attached to it.

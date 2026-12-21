@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Ignore haxelib submit bat
+submit.bat linguist-vendored

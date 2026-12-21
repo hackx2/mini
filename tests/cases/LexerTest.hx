@@ -37,6 +37,18 @@ class LexerTest extends Test {
 		], tokens);
 	}
 
+	function testCommentAsValue() {
+		// should result in an empty value, plus a comment
+		final tokens = Lexer.tokenize('val = ; yo');
+		trace(tokens);
+		Assert.same([
+			Key("val"),
+			Delimiter(EQUALS),
+			Value("", false),
+			Comment(" yo", SEMICOLON, true)
+		], tokens.map(t->t.token));
+	}
+
 	// should parse correctly. lexer shouldn't complain about syntax
 	function testPairAfterHeader() {
 		final tokens = Lexer.tokenize("[_] meow=yes\n");

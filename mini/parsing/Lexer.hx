@@ -155,13 +155,14 @@ class Lexer {
 		}
 
 		final raw:String = advanceToEol();
+		final endPos:Int = pos;
 
 		if (flags.contains(INLINE_COMMENTS)) {
-			final split:Int = findInlineComment(raw);
+			final split:Int = findInlineComment(valueStart, endPos);
 			if (split != -1) {
-				emit(Value(raw.substring(0, split).rtrim(), false));
+				emit(Value(raw.substring(0, split-valueStart).rtrim(), false));
 				// back to the comment prefix
-				pos = valueStart+split;
+				pos = split;
 				emit(readComment(true));
 				return;
 			}
@@ -171,12 +172,10 @@ class Lexer {
 	}
 
 	/** index of comment prefix within the given str **/
-	function findInlineComment(s:String):Int {
-		for (i in 1...s.length) {
-			final ch:Int = s.fastCodeAt(i);
-			if (isCommentPrefix(ch)) {
-				final prev:Int = s.fastCodeAt(i - 1);
-				if (prev == " ".code || prev == "\t".code) return i;
+	function findInlineComment(from:Int, to:Int):Int {
+		for (i in from...to) {
+			if(i > 0 && isCommentPrefix(__data.fastCodeAt(i)) && isSpace(__data.fastCodeAt(i-1))) {
+				return i;
 			}
 		}
 		return -1;

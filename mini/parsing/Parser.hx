@@ -163,6 +163,13 @@ class Parser {
 
 	// ---
 
+	public function toString():String { // ? do we keep this?
+		// it looks cool i gues....
+		return '(Parser: pos: $pos/${tokens.length} line: $line next: ${peek().token})';
+	}
+
+	// ---
+
 	public static function parse(tokens:EitherType<String, Array<Token>>, ?flags:ConfigFlags):Ini {
 		final tokens:Array<Token> = tokens is String ? Lexer.tokenize(tokens, flags) : cast tokens;
 		return new Parser(tokens, flags).parseIni();

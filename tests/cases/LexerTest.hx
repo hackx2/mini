@@ -80,4 +80,12 @@ class LexerTest extends Test {
 			Key("b"), Delimiter(EQUALS), Value("y\"", false), Newline
 		], tokens);
 	}
+
+	function testSection2() {
+		final tokens = Lexer.tokenize("[twin\n]", ConfigFlags.DEFAULT).map(t -> t.token);
+		trace(tokens);
+		Assert.same([
+			SectionStart, SectionName("twin"), Newline, Key("]")
+		], tokens);
+	}
 }

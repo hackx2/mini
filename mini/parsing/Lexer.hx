@@ -77,7 +77,13 @@ class Lexer {
 	function doSectionHeader():Void {
 		final start:Int = pos;
 		final eol:Int = findEol(start);
-		final close:Int = src.indexOf("]", start + 1);
+
+		// calc close
+		var close = -1;
+		for(i in start+1...eol) if(src.fastCodeAt(i) == ']'.code) {
+			close = i;
+			break;
+		}
 
 		emit(SectionStart);
 		if(close != -1 && close < eol) {

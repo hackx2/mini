@@ -86,7 +86,7 @@ class Lexer {
 		}
 
 		emit(SectionStart);
-		if(close != -1 && close < eol) {
+		if(close != -1) {
 			emit(SectionName(src.substring(start + 1, close).trim()));
 			emit(SectionEnd);
 			pos = close + 1;
@@ -109,7 +109,15 @@ class Lexer {
 		final allowColon = flags.contains(COLON_DELIMITERS);
 		for(i in from...eol) {
 			final code = src.fastCodeAt(i);
-			if(code == "=".code || (allowColon && code == ":".code)) return i;
+
+			// prevents `val ; = false` from being parsed as Key("val"), Delimiter(EQUALS), Value("false")
+			if (flags.contains(INLINE_COMMENTS) && i > from && isCommentPrefix(code) && isSpace(src.fastCodeAt(i - 1))) {
+				break;
+			}
+			
+			if (code == "=".code || (allowColon && code == ":".code)) {
+				return i;
+			}
 		}
 		return -1;
 	}
@@ -120,7 +128,16 @@ class Lexer {
 		final eq = findDelimiter(start, eol);
 
 		if (eq == -1) {
-			emit(Key(advanceToEol().trim()));
+			final split = flags.contains(INLINE_COMMENTS) ? findInlineComment(start, eol) : -1;
+			
+			if(split != -1) {
+				emit(Key(src.substring(start, split).trim()));
+				pos = split;
+				emit(readComment(true));
+			} else {
+				emit(Key(advanceToEol().trim()));
+			}
+
 			consumeEol();
 			return;
 		}

@@ -39,13 +39,22 @@ class LexerTest extends Test {
 
 	function testCommentAsValue() {
 		// should result in an empty value, plus a comment
-		final tokens = Lexer.tokenize('val = ; yo');
+		final tokens = Lexer.tokenize('val = ; yo').map(t->t.token);
 		Assert.same([
 			Key("val"),
 			Delimiter(EQUALS),
 			Value("", false),
 			Comment(" yo", SEMICOLON, true)
-		], tokens.map(t->t.token));
+		], tokens);
+	}
+
+	function testWeirdValueGlitch() { // can't think of a good unit name QwQ
+		final tokens = Lexer.tokenize('val ; = false').map(t -> t.token);
+		trace(tokens);
+		Assert.same([
+			Key('val'),
+			Comment(' = false', SEMICOLON, true)
+		], tokens);
 	}
 
 	// should parse correctly. lexer shouldn't complain about syntax

@@ -40,7 +40,6 @@ class LexerTest extends Test {
 	function testCommentAsValue() {
 		// should result in an empty value, plus a comment
 		final tokens = Lexer.tokenize('val = ; yo');
-		trace(tokens);
 		Assert.same([
 			Key("val"),
 			Delimiter(EQUALS),
@@ -83,7 +82,6 @@ class LexerTest extends Test {
 
 	function testSection2() {
 		final tokens = Lexer.tokenize("[twin\n]", ConfigFlags.DEFAULT).map(t -> t.token);
-		trace(tokens);
 		Assert.same([
 			SectionStart, SectionName("twin"), Newline, Key("]")
 		], tokens);

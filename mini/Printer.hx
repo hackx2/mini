@@ -24,11 +24,11 @@ class Printer {
 				final d = delimiter ?? EQUALS;
 				final doQuote:Bool = needsQuotes(val) || (quoteStrings && isPlainString(val));
 				buf.add('\n$key$d${doQuote ? quoteValue(val) : val}');
-			case Comment(text, variant, isInline): if (isInline) {
-				buf.add(' $variant$text');
-			} else {
-				buf.add('\n$variant$text');
-			}
+			case Comment(text, variant, isInline):
+				final lines = text.replace('\r\n', '\n').replace('\r', '\n').split('\n');
+				for(i => line in lines) {
+					buf.add(isInline && i == 0 ? ' $variant$line' : '\n$variant$line');
+				}
 			case Newline: buf.add('\n');
 		}
 

@@ -36,7 +36,7 @@ class IniTest extends Test {
 	function testComments() {
 		final ini = new Ini();
 
-		final comment = ini.comment('hewwo!');
+		final comment = ini.comment('hewwo!\nyes');
 		Assert.isTrue(Ini.stringify(ini).contains('hewwo!'));
 		ini.removeEntry(comment);
 		Assert.isFalse(Ini.stringify(ini).contains('hewwo!'));
@@ -97,6 +97,8 @@ class IniTest extends Test {
         
         if(!FileSystem.exists('./bin')) FileSystem.createDirectory('./bin');
         
+        ini.comment('hi\nhewwo\nsure!');
+
         Ini.save('./bin/meow.ini', ini, true);
         Ini.save('./bin/meow-unquoted.ini', ini, false);
     }

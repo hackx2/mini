@@ -10,6 +10,7 @@ class Suite {
         r.addCase(new LexerTest());
 		r.addCase(new IniTest());
 		r.addCase(new ParserText());
+		r.addCase(new PrinterTest());
 		Report.create(r);
 		r.run();
 	}

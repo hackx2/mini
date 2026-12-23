@@ -49,8 +49,8 @@ class Ini extends Section {
 		return Parser.parse(text, flags);
 	}
 
-	public static function stringify(ini:Ini, quoteStrings:Bool = false):String {
-		return Printer.print(ini, quoteStrings);
+	public static function stringify(ini:Ini, quoteStrings:Bool = false, ?flags:ConfigFlags):String {
+		return Printer.print(ini, quoteStrings,flags);
 	}
 
 	#if sys

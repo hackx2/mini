@@ -1,5 +1,6 @@
 package mini;
 
+import mini.types.ConfigFlags;
 import mini.Section;
 
 using StringTools;
@@ -7,14 +8,15 @@ using StringTools;
 @:nullSafety(Strict)
 class Printer {	
 	@:access(mini.Ini)
-	public static function print(ini:Ini, quoteStrings:Bool = false) {
-		final buf = printSection(ini, null, quoteStrings);
-		for(section in ini.sections) printSection(section, buf, quoteStrings);
+	public static function print(ini:Ini, quoteStrings:Bool = false, ?flags:ConfigFlags) {
+		final buf = printSection(ini, null, quoteStrings, flags);
+		for(section in ini.sections) printSection(section, buf, quoteStrings, flags);
 		return buf.toString().ltrim();
 	}
 
-	public static function printSection(section:Section, ?buf:StringBuf, quoteStrings:Bool = false):StringBuf {
+	public static function printSection(section:Section, ?buf:StringBuf, quoteStrings:Bool = false, ?flags:ConfigFlags):StringBuf {
 		buf ??= new StringBuf();
+		flags ??= ConfigFlags.DEFAULT; // heh
 
 		final name = section.name;
 		if(name != null) buf.add('\n[${name}]');
@@ -23,7 +25,7 @@ class Printer {
 			case Pair(key, val, delimiter): 
 				final d = delimiter ?? EQUALS;
 				final doQuote:Bool = needsQuotes(val) || (quoteStrings && isPlainString(val));
-				buf.add('\n$key$d${doQuote ? quoteValue(val) : val}');
+				buf.add('\n$key$d${doQuote ? quoteValue(val, flags) : val}');
 			case Comment(text, variant, isInline):
 				final lines = text.replace('\r\n', '\n').replace('\r', '\n').split('\n');
 				for(i => line in lines) {
@@ -53,20 +55,25 @@ class Printer {
 		|| val.contains('\t;') || val.contains('\t#');
 	}
 
-	static function quoteValue(val:String):String {
-		final isMultiline = val.contains('\n') || val.contains('\r');
+	static function quoteValue(val:String, flags:ConfigFlags):String {
+		final hasNewline = val.contains('\n') || val.contains('\r');
+		final isRaw = flags.contains(RAW_VALUES);
+		final safeBackslash = isRaw || !val.contains('\\');
 
-		if(!isMultiline) {
-			if(!val.contains('\\') && !val.contains('"')) return '"$val"';
+		if(!hasNewline) {
+			if(safeBackslash && !val.contains('"')) return '"$val"';
 			if(!val.contains("'")) return "'"+val+"'";
-		} else {
-			if(!val.contains('\\') && !val.contains('"""') && !val.endsWith('"')) return '"""$val"""';
+		} else if(flags.contains(MULTILINE_STRINGS)) {
+			if(safeBackslash && !val.contains('"""') && !val.endsWith('"')) return '"""$val"""';
 			if(!val.contains("'''") && !val.endsWith("'")) return "'''"+val+"'''";
 		}
-		
 
-		// TODO: improve this somehow
-		var result = val.replace('\\', '\\\\').replace('"', '\\"')
+		// the val can only be written with escapes now, but raw mode
+		// reads them LITERALLY (lol), so error instead of printing
+		// something that cannot be fed back into the parser.
+		if(isRaw) throw new IniError('Value cannot be printed with these flags');
+		
+		final result = val.replace('\\', '\\\\').replace('"', '\\"')
 		.replace('\n', '\\n').replace('\r', '\\r').replace('\t', '\\t');
 
 		return '"' + result + '"';

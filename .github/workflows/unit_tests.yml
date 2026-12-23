@@ -21,7 +21,7 @@ jobs:
         target: [cpp, cppia, hl, js, neko, py]
 
     steps:
-      - uses: actions/checkout@4
+      - uses: actions/checkout@v5
       - uses: krdlab/setup-haxe@v2
         with:
           haxe-version: 4.3.7

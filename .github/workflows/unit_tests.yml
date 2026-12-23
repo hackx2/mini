@@ -1,0 +1,42 @@
+name: Unit Tests
+
+on:
+  push:
+    paths: &paths
+      - "mini/**"
+      - "tests/**"
+      - "haxelib.json"
+      - "*.hxml"
+      - ".github/workflows/unit_tests.yml"
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [cpp, cppia, hl, js, neko, py]
+
+    steps:
+      - uses: actions/checkout@4
+      - uses: krdlab/setup-haxe@v2
+        with:
+          haxe-version: 4.3.7
+
+      - run: haxelib install utest --quiet
+
+      - if: matrix.target == 'cpp' || matrix.target == 'cppia'
+        run: haxelib install hxcpp --quiet
+
+      - if: matrix.target == 'hl'
+        uses: cedx/setup-hashlink@v6
+
+      - run: haxe tests/scripts/build-${{ matrix.target }}.hxml
+
+      - if: failure() && matrix.target == 'cpp'
+        run: |
+          ls -la export/cpp
+          find . -type f -name 'Suite*' 

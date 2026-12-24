@@ -3,10 +3,10 @@ package mini;
 import mini.parsing.Lexer.TokenType;
 import haxe.extern.EitherType;
 
-//@:nullSafety(Strict)
+@:nullSafety(Strict)
 final class IniError {
     public var line:Null<Int>;
-    public var msg:String;
+    public var msg:Null<String>;
     public var kind:Null<ErrorKind>;
 
     public function new(msgOrKind:EitherType<String, ErrorKind>, ?line:Int) {
@@ -22,6 +22,7 @@ final class IniError {
             case UnexpectedEof: 'Unexpected end of input';
             case UnexpectedToken(token): 'Unexpected token: ${Std.string(token)}';
             case MissingKey: 'Missing key';
+            case null | _: 'Unknown error';
         }
 
         return line == null ? txt : '$txt at line $line';

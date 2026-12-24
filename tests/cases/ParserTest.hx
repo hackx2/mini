@@ -5,7 +5,7 @@ import mini.parsing.Parser;
 import utest.Assert;
 import utest.Test;
 
-class ParserText extends Test {
+class ParserTest extends Test {
 	@:ignore
 	function throws(func:()->Void):Bool {
 		try func() catch(e:Dynamic) return true;

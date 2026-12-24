@@ -9,7 +9,7 @@ class Suite {
 		final r = new Runner();
         r.addCase(new LexerTest());
 		r.addCase(new IniTest());
-		r.addCase(new ParserText());
+		r.addCase(new ParserTest());
 		r.addCase(new PrinterTest());
 		Report.create(r);
 		r.run();

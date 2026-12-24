@@ -3,8 +3,9 @@ package mini;
 import mini.parsing.Lexer.TokenType;
 import haxe.extern.EitherType;
 
+//@:nullSafety(Strict)
 final class IniError {
-    public var line:Int;
+    public var line:Null<Int>;
     public var msg:String;
     public var kind:Null<ErrorKind>;
 
@@ -15,7 +16,7 @@ final class IniError {
     }
 
     public function toString():String {
-        final txt = msg != null ? msg : switch kind {
+        final txt:String = msg != null ? msg : switch kind {
             case Expected(what, null): 'Expected $what';
             case Expected(what, got): 'Expected $what, got $got';
             case UnexpectedEof: 'Unexpected end of input';
@@ -23,7 +24,7 @@ final class IniError {
             case MissingKey: 'Missing key';
         }
 
-        return '$txt at line $line';
+        return line == null ? txt : '$txt at line $line';
     }
 }
 

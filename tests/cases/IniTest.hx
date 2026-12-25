@@ -70,8 +70,12 @@ class IniTest extends Test {
 
     #if sys
     function testGenericIni() {
-        final ini = Ini.parse(File.getContent('tests/test.ini'));
+        final ini = Ini.load('tests/test.ini', ConfigFlags.DEFAULT & ~UNIQUE_SECTIONS);
         Assert.equals("orbl", ini.section("General").get('name'));
+        final flags = ini.section('Flags');
+        Assert.isFalse(flags.getBoolean('meow'));
+        Assert.isTrue(flags.getBoolean('yes'));
+        Assert.equals('hai', flags.get('yo'));
     }
     #end
 
@@ -91,7 +95,6 @@ class IniTest extends Test {
         final flags = ini.section('Flags');
         Assert.isFalse(flags.getBoolean('DISABLE_WARNING_SCREEN'));
         Assert.isTrue(flags.getBoolean('DISABLE_LANGUAGES'));
-        Assert.isFalse(flags.getBoolean('meow'));
 
         // redirect flag
         Assert.isTrue(ini.hasSection('StateRedirects.force'));

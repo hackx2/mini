@@ -37,17 +37,22 @@ class Parser {
 			switch peek().token {
 				case SectionStart:
 					final parsed = parseSection();
-					final name = parsed.name ?? '<unknown>'; // ? throw?
-					final doesExist = doc.section(name);
+					
+					if(flags.contains(STRICT) && parsed.name == null) {
+						throw error('Section name cannot be null');
+					}
 
-					if(doesExist == null) {
+					final name = parsed.name ?? '<unknown>';
+					final existing = doc.section(name);
+
+					if(existing == null) {
 						doc.sections.push(parsed);
 						current = parsed;
 					} else {
 						if(flags.contains(UNIQUE_SECTIONS)) { // do we uh yknow merge this?
 							throw error('Duplicate section "$name"');
 						}
-						current = doesExist;
+						current = existing;
 
 						// check and give inline section comments their own line
 						switch peek().token {

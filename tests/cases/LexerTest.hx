@@ -50,7 +50,6 @@ class LexerTest extends Test {
 
 	function testWeirdValueGlitch() { // can't think of a good unit name QwQ
 		final tokens = Lexer.tokenize('val ; = false').map(t -> t.token);
-		trace(tokens);
 		Assert.same([
 			Key('val'),
 			Comment(' = false', SEMICOLON, true)

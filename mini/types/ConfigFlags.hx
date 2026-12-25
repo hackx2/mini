@@ -19,6 +19,15 @@ enum abstract ConfigFlags(Int) to Int from Int { // i love numbers <3
 	var MULTILINE_STRINGS = 1 << 1;
 	var INLINE_COMMENTS = 1 << 2;
 	var SEMICOLON_COMMENTS = 1 << 3;
+
+	/**
+	 * Allow hashtag comments.
+	 * 
+	 * e.g.:
+	 * ```ini
+	 * # Hewwo!!!
+	 * ```
+	 */
 	var HASHTAG_COMMENTS = 1 << 4;
 
 	/**
@@ -26,6 +35,7 @@ enum abstract ConfigFlags(Int) to Int from Int { // i love numbers <3
 	 *
 	 * e.g.:
 	 * ```ini
+	 * [section]
 	 * val: "waves"
 	 * ```
 	 */
@@ -36,18 +46,19 @@ enum abstract ConfigFlags(Int) to Int from Int { // i love numbers <3
 	 *
 	 * e.g.:
 	 * ```ini
+	 * [section]
 	 * val = "C:\new\tab\or\something"
 	 * ```
 	 */
 	var RAW_VALUES = 1 << 6;
 
-	/** throw on a duplicate section header instead of merging **/
+	/** Throw on a duplicate section header instead of merging. **/
 	var UNIQUE_SECTIONS = 1 << 7;
 
 
 	//todo: more flags n' stuff... give ppl more control over this ^w^
 
-	public static final DEFAULT:ConfigFlags = STRICT | MULTILINE_STRINGS | SEMICOLON_COMMENTS | HASHTAG_COMMENTS | INLINE_COMMENTS; // make a macro do all dis
+	public static final DEFAULT:ConfigFlags = STRICT | MULTILINE_STRINGS | SEMICOLON_COMMENTS | HASHTAG_COMMENTS | INLINE_COMMENTS | UNIQUE_SECTIONS; // make a macro do all dis
 
 	public inline function contains(val:ConfigFlags) {
 		return (this & val) == val;

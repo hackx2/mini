@@ -64,7 +64,7 @@ class Ini extends Section {
 		final content = File.getContent(path);
 		return Ini.parse(content, flags);
 	}
-	
+
 	public static function save(path:String, ini:Ini, quoteStrings:Bool = false, ?flags:ConfigFlags):Void {
 		final content = Ini.stringify(ini, quoteStrings, flags);
 		File.saveContent(path, content);

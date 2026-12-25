@@ -4,7 +4,7 @@ enum abstract ConfigFlags(Int) to Int from Int { // i love numbers <3
 	var NONE = 0x00;
 
 	var STRICT = 1 << 0;
-    
+
 	/**
 	 * Multiline strings.
 	 *
@@ -19,7 +19,7 @@ enum abstract ConfigFlags(Int) to Int from Int { // i love numbers <3
 
 	/**
 	 * Inline comments
-	 * 
+	 *
 	 * e.g.:
 	 * ```ini
 	 * [section] ; hi
@@ -30,7 +30,7 @@ enum abstract ConfigFlags(Int) to Int from Int { // i love numbers <3
 
 	/**
 	 * Semicolon (;) comments
-	 * 
+	 *
 	 * e.g.:
 	 * ```ini
 	 * [section]
@@ -42,7 +42,7 @@ enum abstract ConfigFlags(Int) to Int from Int { // i love numbers <3
 
 	/**
 	 * Allow hashtag comments.
-	 * 
+	 *
 	 * e.g.:
 	 * ```ini
 	 * [section]
@@ -82,7 +82,15 @@ enum abstract ConfigFlags(Int) to Int from Int { // i love numbers <3
 
 	public static final DEFAULT:ConfigFlags = STRICT | MULTILINE_STRINGS | SEMICOLON_COMMENTS | HASHTAG_COMMENTS | INLINE_COMMENTS | UNIQUE_SECTIONS; // make a macro do all dis
 
+	@:op(A | B) static function or(a:ConfigFlags, b:ConfigFlags):ConfigFlags;
+	@:op(A & B) static function and(a:ConfigFlags, b:ConfigFlags):ConfigFlags;
+	@:op(~A) static function not(a:ConfigFlags):ConfigFlags;
+
 	public inline function contains(val:ConfigFlags) {
 		return (this & val) == val;
+	}
+
+	public inline function remove(flag:ConfigFlags):ConfigFlags {
+		return this & ~flag;
 	}
 }

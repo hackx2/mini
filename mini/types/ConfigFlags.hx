@@ -16,6 +16,16 @@ enum abstract ConfigFlags(Int) to Int from Int { // i love numbers <3
 	 * ```
 	 */
 	var MULTILINE_STRINGS = 1 << 1;
+
+	/**
+	 * Inline comments
+	 * 
+	 * e.g.:
+	 * ```ini
+	 * [section] ; hi
+	 * key=value # yo
+	 * ```
+	 */
 	var INLINE_COMMENTS = 1 << 2;
 
 	/**

@@ -29,7 +29,8 @@ class Printer {
 			case Comment(text, variant, isInline):
 				final lines = text.replace('\r\n', '\n').replace('\r', '\n').split('\n');
 				for(i => line in lines) {
-					buf.add(isInline && i == 0 ? ' $variant$line' : '\n$variant$line');
+					final isInlineAllowed = flags.contains(INLINE_COMMENTS);
+					buf.add(isInlineAllowed && isInline && i == 0 ? ' $variant$line' : '\n$variant$line');
 				}
 			case Newline: buf.add('\n');
 		}

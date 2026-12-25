@@ -3,11 +3,10 @@ package mini.types;
 enum abstract ConfigFlags(Int) to Int from Int { // i love numbers <3
 	var NONE = 0x00;
 
-	/** complains about everything ^w^ **/
 	var STRICT = 1 << 0;
     
 	/**
-	 * Allow multiline strings.
+	 * Multiline strings.
 	 *
 	 * e.g.:
 	 * ```ini
@@ -18,6 +17,17 @@ enum abstract ConfigFlags(Int) to Int from Int { // i love numbers <3
 	 */
 	var MULTILINE_STRINGS = 1 << 1;
 	var INLINE_COMMENTS = 1 << 2;
+
+	/**
+	 * Semicolon (;) comments
+	 * 
+	 * e.g.:
+	 * ```ini
+	 * [section]
+	 * key=value
+	 * ; Hewwwo!!!
+	 * ```
+	 */
 	var SEMICOLON_COMMENTS = 1 << 3;
 
 	/**
@@ -25,6 +35,8 @@ enum abstract ConfigFlags(Int) to Int from Int { // i love numbers <3
 	 * 
 	 * e.g.:
 	 * ```ini
+	 * [section]
+	 * key=value
 	 * # Hewwo!!!
 	 * ```
 	 */

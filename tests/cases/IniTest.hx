@@ -112,7 +112,7 @@ class IniTest extends Test {
     function testIntegrity() { // :DDDD
         final conf = ConfigFlags.DEFAULT | COLON_DELIMITERS;
 
-        final ini = Ini.stringify(Ini.parse(File.getContent('tests/codename_mod.ini'), conf));
+        final ini = Ini.stringify(Ini.load('tests/codename_mod.ini', conf));
         final ini2 = Ini.stringify(Ini.parse(ini, conf));
         Assert.equals(ini, ini2);
 

@@ -41,6 +41,9 @@ enum abstract ConfigFlags(Int) to Int from Int { // i love numbers <3
 	 */
 	var RAW_VALUES = 1 << 6;
 
+	/** throw on a duplicate section header instead of merging **/
+	var UNIQUE_SECTIONS = 1 << 7;
+
 
 	//todo: more flags n' stuff... give ppl more control over this ^w^
 

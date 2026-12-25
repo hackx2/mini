@@ -1,5 +1,6 @@
 package cases;
 
+import mini.parsing.Parser;
 import mini.IniError;
 import mini.Ini;
 import utest.Assert;

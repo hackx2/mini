@@ -25,6 +25,9 @@ class Ini extends Section {
 
 	/** Add a section with the `name` **/
 	public function addSection(name:String):Section {
+		final exists = section(name);
+		if(exists != null) return exists;
+
 		final s = new Section(name);
 		sections.push(s);
 		return s;

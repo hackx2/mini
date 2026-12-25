@@ -91,6 +91,7 @@ class IniTest extends Test {
         final flags = ini.section('Flags');
         Assert.isFalse(flags.getBoolean('DISABLE_WARNING_SCREEN'));
         Assert.isTrue(flags.getBoolean('DISABLE_LANGUAGES'));
+        Assert.isFalse(flags.getBoolean('meow'));
 
         // redirect flag
         Assert.isTrue(ini.hasSection('StateRedirects.force'));

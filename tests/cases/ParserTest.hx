@@ -1,5 +1,6 @@
 package cases;
 
+import mini.IniError;
 import mini.types.ConfigFlags;
 import mini.parsing.Parser;
 import utest.Assert;
@@ -37,4 +38,11 @@ class ParserTest extends Test {
 	function testNonStrictModeRegularStringSpanningMultipleLines() {
 		Assert.isFalse(throws(() -> Parser.parse("a=\"x\nb=y\"\n", ConfigFlags.NONE)));
 	}
+
+	function testUniqueSections() {
+		Assert.raises(() -> {
+			Parser.parse('[yes]\nhi=false\n[yes]\nhi2=true', ConfigFlags.DEFAULT | UNIQUE_SECTIONS);
+		}, IniError);
+	}
+
 }

@@ -36,8 +36,27 @@ class Parser {
 		while (peek().token != Eof) {
 			switch peek().token {
 				case SectionStart:
-					current = parseSection();
-					doc.sections.push(current);
+					final parsed = parseSection();
+					final name = parsed.name ?? '<unknown>'; // ? throw?
+					final doesExist = doc.section(name);
+
+					if(doesExist == null) {
+						doc.sections.push(parsed);
+						current = parsed;
+					} else {
+						if(flags.contains(UNIQUE_SECTIONS)) { // do we uh yknow merge this?
+							throw error('Duplicate section "$name"');
+						}
+						current = doesExist;
+
+						// check and give inline section comments their own line
+						switch peek().token {
+							case Comment(comment, variant, true):
+								next(); // uninline it
+								current.entries.push(Comment(comment, variant, false));
+							default:
+						}
+					}
 				case Key(_):
 					final entry = parseKeyValue();
 					if(entry != null) current.entries.push(entry);

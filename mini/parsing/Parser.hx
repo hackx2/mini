@@ -37,9 +37,13 @@ class Parser {
 			switch peek().token {
 				case SectionStart:
 					final parsed = parseSection();
-					
-					if(flags.contains(STRICT) && parsed.name == null) {
-						throw error('Section name cannot be null');
+
+					if(flags.contains(STRICT)) {
+						if(parsed.name == null) {
+							throw error('Section name cannot be null');
+						} else if(parsed.name.length == 0) {
+							throw error('Section name cannot be empty');
+						}
 					}
 
 					final name = parsed.name ?? '<unknown>';

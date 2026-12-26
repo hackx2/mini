@@ -45,4 +45,8 @@ class ParserTest extends Test {
 		}, IniError);
 	}
 
+	function testEmptySectionInStrictMode() {
+		Assert.raises(() -> Parser.parse('[]\n'), IniError);
+		Assert.raises(() -> Parser.parse('[		]\nval=yo'), IniError);
+	}
 }

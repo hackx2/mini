@@ -65,6 +65,7 @@ class Section {
 	}
 
 	public function getInt(key:String):Null<Int> {
+		// ? make this stricter? 
 		final val = get(key);
 		return (val == null ? null : Std.parseInt(val));
 	}

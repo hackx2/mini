@@ -38,8 +38,8 @@ class Printer {
 
 		return buf;
 	}
-	
-	static function validateSection() {
+
+	static function validateSectionName() {
 		// TODO: implement
 	}
 

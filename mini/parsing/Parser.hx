@@ -22,6 +22,7 @@ class Parser {
 	}
 
 	public var flags:ConfigFlags;
+	public var onError:Null<IniError->Void>;
 
 	public function new(tokens:Array<Token>, ?flags:ConfigFlags) {
 		this.flags = flags ?? ConfigFlags.DEFAULT;
@@ -40,9 +41,9 @@ class Parser {
 
 					if(flags.contains(STRICT)) {
 						if(parsed.name == null) {
-							throw error('Section name cannot be null');
+							error('Section name cannot be null');
 						} else if(parsed.name.length == 0) {
-							throw error('Section name cannot be empty');
+							error('Section name cannot be empty');
 						}
 					}
 
@@ -54,7 +55,7 @@ class Parser {
 						current = parsed;
 					} else {
 						if(flags.contains(UNIQUE_SECTIONS)) { // do we uh yknow merge this?
-							throw error('Duplicate section "$name"');
+							error('Duplicate section "$name"');
 						}
 						current = existing;
 
@@ -71,7 +72,7 @@ class Parser {
 					if(entry != null) current.entries.push(entry);
 				case Delimiter(_):
 					if(flags.contains(STRICT)) {
-						throw error(MissingKey, peek().line);
+						error(MissingKey, peek().line);
 					}
 					skipLine();
 				case Comment(text, variant, isInline):
@@ -101,7 +102,7 @@ class Parser {
 		//expect(SectionEnd);
 		switch peek().token {
 			case SectionEnd: next();
-			default: if(flags.contains(STRICT)) throw error('Unclosed section header');
+			default: if(flags.contains(STRICT)) error('Unclosed section header');
 		}
 
 		// non strict mode allows you to define pairs (key=val)
@@ -110,7 +111,7 @@ class Parser {
 			case Newline | Eof | Comment(_, _, true):
 			default:
 				// pairs & non-inline comments shouldn't be defined on the same line as header (inline comments are fine)
-				throw error('Unexpected content after section header', peek().line);
+				error('Unexpected content after section header', peek().line);
 		}
 
 		return new Section(name);
@@ -130,7 +131,7 @@ class Parser {
 				if(flags.contains(STRICT)) {
 					// ? allow custom delimiters?
 					final expected = flags.contains(COLON_DELIMITERS) ? "'=' or ':'" : "'='";
-					throw error(Expected(expected));
+					error(Expected(expected));
 				}
 				skipLine();
 				return null;
@@ -140,7 +141,7 @@ class Parser {
 			case Value(s, quoted):
 				//quoted ??= false;
 				if(!quoted && flags.contains(STRICT) && startsWithQuote(s)) {
-					throw error('Malformed quoted value', peek().line);
+					error('Malformed quoted value', peek().line);
 				}
 				s;
 			default: throw error(Expected('value after key $key'));
@@ -166,7 +167,11 @@ class Parser {
 	// ---
 
 	inline function error(dyn:EitherType<String, ErrorKind>, ?line:Int):IniError {
-		return new IniError(dyn, line ?? this.line);
+		final err = new IniError(dyn, line ?? this.line);
+		final handle = onError;
+		if(handle == null) throw err;
+		handle(err);
+		return err;
 	}
 
 	inline function peek(?offset:Int = 0):Token { // -w-
@@ -197,9 +202,11 @@ class Parser {
 	}
 
 	// ---
-
-	public static function parse(tokens:EitherType<String, Array<Token>>, ?flags:ConfigFlags):Ini {
+		
+	public static function parse(tokens:EitherType<String, Array<Token>>, ?flags:ConfigFlags, ?onError:IniError->Void):Ini {
 		final tokens:Array<Token> = tokens is String ? Lexer.tokenize(tokens, flags) : cast tokens;
-		return new Parser(tokens, flags).parseIni();
+		final parser = new Parser(tokens, flags);
+		parser.onError = onError;// ?? @:privateAccess Ini.__defaultOnError;
+		return parser.parseIni();
 	}
 }

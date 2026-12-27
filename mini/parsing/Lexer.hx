@@ -99,7 +99,7 @@ class Lexer {
 
 		skipSpaces();
 
-		if(isInlineComment()) emit(readComment(true));
+		if(isCommentPrefix(peek())) emit(readComment(true));
 		else if(!isEol()) return;
 		
 		consumeEol();

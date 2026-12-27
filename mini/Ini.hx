@@ -48,8 +48,8 @@ class Ini extends Section {
 
 	override public function toString():String return Printer.print(this);
 
-	public static function parse(text:String, ?flags:ConfigFlags) {
-		return Parser.parse(text, flags);
+	public static function parse(text:String, ?flags:ConfigFlags, ?onError:Null<IniError->Void>) {
+		return Parser.parse(text, flags, onError);
 	}
 
 	public static function stringify(ini:Ini, quoteStrings:Bool = false, ?flags:ConfigFlags):String {

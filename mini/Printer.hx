@@ -1,5 +1,6 @@
 package mini;
 
+import mini.types.DelimiterType;
 import mini.types.ConfigFlags;
 import mini.Section;
 
@@ -22,10 +23,10 @@ class Printer {
 		if(name != null) buf.add('\n[${name}]');
 
 		for(entry in section.entries) switch entry {
-			case Pair(key, val, delimiter): 
-				final d = delimiter ?? EQUALS;
+			case Pair(key, val, delimiter):
+				final delimit:DelimiterType = flags.contains(COLON_DELIMITERS) ? delimiter : EQUALS;
 				final doQuote:Bool = needsQuotes(val) || (quoteStrings && isPlainString(val));
-				buf.add('\n$key$d${doQuote ? quoteValue(val, flags) : val}');
+				buf.add('\n$key$delimit${doQuote ? quoteValue(val, flags) : val}');
 			case Comment(text, variant, isInline):
 				final lines = text.replace('\r\n', '\n').replace('\r', '\n').split('\n');
 				for(i => line in lines) {
@@ -36,6 +37,14 @@ class Printer {
 		}
 
 		return buf;
+	}
+	
+	static function validateSection() {
+		// TODO: implement
+	}
+
+	static function validateKey() {
+		// TODO: implement
 	}
 
 	static function isPlainString(val:String):Bool {

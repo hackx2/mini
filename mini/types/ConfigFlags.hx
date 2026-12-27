@@ -77,6 +77,9 @@ enum abstract ConfigFlags(Int) to Int from Int { // i love numbers <3
 	/** Throw on a duplicate section header instead of merging. **/
 	var UNIQUE_SECTIONS = 1 << 7;
 
+	/** legacy support... single quotes can span multiple lines **/
+	var QUOTED_NEWLINES = 1 << 8;
+
 
 	//todo: more flags n' stuff... give ppl more control over this ^w^
 	// ? do we make flag groups? e.g. comment-based flags, section-based, delimiter-based, etc

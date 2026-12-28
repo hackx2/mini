@@ -254,6 +254,9 @@ class Lexer {
 				continue;
 			}
 
+			// CRLF to just a regular LF
+			if(!flags.contains(RAW_VALUES) && code =='\r'.code && peek() == '\n'.code) continue;
+
 			// regular strings (e.g. "...") CANNOT span multiple lines
 			if(!isMultiline && code == "\n".code && !flags.contains(QUOTED_NEWLINES)) return null;
 			if (code == "\n".code) line++;

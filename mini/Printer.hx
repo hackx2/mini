@@ -70,12 +70,14 @@ class Printer {
 		final isRaw = flags.contains(RAW_VALUES);
 		final safeBackslash = isRaw || !val.contains('\\');
 
+		final hasCr:Bool = !isRaw && val.contains('\r');
+		final prefix:String = val.startsWith('\n') || val.startsWith('\r\n') ? '\n' : '';
 		if(!hasNewline) {
 			if(safeBackslash && !val.contains('"')) return '"$val"';
 			if(!val.contains("'")) return "'"+val+"'";
-		} else if(flags.contains(MULTILINE_STRINGS)) {
-			if(safeBackslash && !val.contains('"""') && !val.endsWith('"')) return '"""$val"""';
-			if(!val.contains("'''") && !val.endsWith("'")) return "'''"+val+"'''";
+		} else if(!hasCr && flags.contains(MULTILINE_STRINGS)) {
+			if(safeBackslash && !val.contains('"""') && !val.endsWith('"')) return '"""$prefix$val"""';
+			if(!val.contains("'''") && !val.endsWith("'")) return "'''"+prefix+val+"'''";
 		}
 
 		// the val can only be written with escapes now, but raw mode

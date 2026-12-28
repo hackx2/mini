@@ -215,7 +215,16 @@ class Lexer {
 		final isRawString:Bool = flags.contains(RAW_VALUES) || quote == "'".code;
 
 		// multiline... skip the next 2 quotes
-		if (isMultiline) pos += 2;
+		if (isMultiline) {
+			pos += 2;
+
+			// drop the newline after opening multiline quotes
+			if(peek() == '\n'.code && peek(1) == '\n'.code) pos++;
+			if(peek() == '\n'.code) {
+				pos++;
+				line++;
+			}
+		}
 
 		while (true) {
 			if (pos >= src.length)

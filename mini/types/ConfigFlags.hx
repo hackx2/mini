@@ -83,11 +83,7 @@ enum abstract ConfigFlags(Int) to Int from Int { // i love numbers <3
 	/** Legacy Support: `"..."` & `'...'` strings can span multiple lines. **/
 	var QUOTED_NEWLINES = 1 << 8; // for cne
 
-
-	//todo: more flags n' stuff... give ppl more control over this ^w^
-	// ? do we make flag groups? e.g. comment-based flags, section-based, delimiter-based, etc
-	
-	public static final DEFAULT:ConfigFlags = STRICT | MULTILINE_STRINGS | SEMICOLON_COMMENTS | HASHTAG_COMMENTS | INLINE_COMMENTS | UNIQUE_SECTIONS; // make a macro do all dis
+	public static final DEFAULT:ConfigFlags = STRICT | MULTILINE_STRINGS | SEMICOLON_COMMENTS | HASHTAG_COMMENTS | INLINE_COMMENTS | UNIQUE_SECTIONS;
 
 	@:op(A | B) static function or(a:ConfigFlags, b:ConfigFlags):ConfigFlags;
 	@:op(A & B) static function and(a:ConfigFlags, b:ConfigFlags):ConfigFlags;

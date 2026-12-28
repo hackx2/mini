@@ -58,11 +58,11 @@ class Ini extends Section {
 
 	#if sys
 	// Sys stuff
-	public static function load(path:String, ?flags:ConfigFlags):Null<Ini> {
+	public static function load(path:String, ?flags:ConfigFlags, ?onError:Null<IniError->Void>):Null<Ini> {
 		if(!FileSystem.exists(path)) return null;
 
 		final content = File.getContent(path);
-		return Ini.parse(content, flags);
+		return Ini.parse(content, flags, onError);
 	}
 
 	public static function save(path:String, ini:Ini, quoteStrings:Bool = false, ?flags:ConfigFlags):Void {

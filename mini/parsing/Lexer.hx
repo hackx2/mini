@@ -219,7 +219,7 @@ class Lexer {
 			pos += 2;
 
 			// drop the newline after opening multiline quotes
-			if(peek() == '\n'.code && peek(1) == '\n'.code) pos++;
+			if(peek() == '\r'.code && peek(1) == '\n'.code) pos++;
 			if(peek() == '\n'.code) {
 				pos++;
 				line++;
